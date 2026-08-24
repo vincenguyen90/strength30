@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181A">
+<meta name="description" content="A 30-day weekday kettlebell block. Twenty minutes of work, five of mobility.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="30 Days">
+<title>30-Day Strength Block</title>
+<style>
+  :root{
+    --concrete:#C9C6BE;
+    --chalk:#F2F0EB;
+    --iron:#16181A;
+    --iron-soft:#565A5E;
+    --rule:#A8A49B;
+    --bell10:#3F6E96;
+    --bell15:#B08B1E;
+    --bell25:#2C7049;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--concrete);
+    color:var(--iron);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    padding:22px 16px 64px;
+    max-width:620px;
+    margin:0 auto;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--iron-soft);
+    margin:0 0 10px;
+  }
+  h1{
+    font-size:34px;
+    line-height:1.02;
+    letter-spacing:-.03em;
+    font-weight:800;
+    margin:0 0 8px;
+  }
+  .lede{margin:0 0 20px; color:var(--iron-soft); font-size:15px;}
+
+  /* ---- progress ---- */
+  .meter{
+    border-top:1.5px solid var(--iron);
+    border-bottom:1.5px solid var(--iron);
+    padding:12px 0;
+    margin-bottom:22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+  }
+  .meter .count{font-family:var(--mono); font-size:26px; font-weight:600; letter-spacing:-.02em;}
+  .meter .label{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--iron-soft); text-align:right;}
+
+  /* ---- the wall ---- */
+  .wall{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:6px;
+    margin-bottom:26px;
+  }
+  .cell{
+    position:relative;
+    aspect-ratio:1/1;
+    background:var(--chalk);
+    border:1.5px solid var(--iron);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1px;
+    cursor:pointer;
+    padding:0;
+    font-family:var(--mono);
+    color:var(--iron);
+    transition:background .15s ease;
+  }
+  .cell .n{font-size:10px; color:var(--iron-soft); line-height:1;}
+  .cell .code{font-size:17px; font-weight:600; line-height:1;}
+  .cell[data-kind="R"]{background:transparent; border-style:dashed;}
+  .cell.is-open{outline:3px solid var(--iron); outline-offset:2px;}
+  .cell.is-done{background:var(--iron);}
+  .cell.is-done .n,.cell.is-done .code{color:var(--chalk); opacity:.5;}
+  .cell svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+  .cell svg path{
+    stroke:var(--chalk); stroke-width:5; stroke-linecap:round; fill:none;
+    stroke-dasharray:120; stroke-dashoffset:120;
+  }
+  .cell.is-done svg path{stroke-dashoffset:0; transition:stroke-dashoffset .4s ease;}
+  .cell:focus-visible{outline:3px solid var(--bell25); outline-offset:2px;}
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:4px 16px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.06em;
+    color:var(--iron-soft); margin:-14px 0 26px;
+  }
+
+
+  /* ---- movement diagrams ---- */
+  .fig{
+    display:flex; align-items:flex-end; gap:8px;
+    margin:10px 0 2px; max-width:250px;
+  }
+  .frame{flex:1; min-width:0;}
+  .frame svg{width:100%; height:auto; display:block; background:var(--concrete); border:1px solid var(--rule);}
+  .frame svg g.body{stroke:var(--iron); fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .frame svg line.floor{stroke:var(--rule); stroke-width:1.6;}
+  .frame .cap{
+    font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--iron-soft); margin-top:3px; text-align:center;
+  }
+  .fig .arrow{
+    flex:0 0 12px; font-family:var(--mono); font-size:15px; color:var(--iron-soft);
+    padding-bottom:20px; text-align:center;
+  }
+
+  /* ---- session panel ---- */
+  .panel{
+    background:var(--chalk);
+    border:1.5px solid var(--iron);
+    padding:18px 16px;
+    margin-bottom:26px;
+  }
+  .panel h2{
+    font-size:22px; letter-spacing:-.02em; font-weight:800; margin:0 0 2px;
+  }
+  .panel .sub{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--iron-soft); margin:0 0 16px;}
+  .panel .prescript{
+    font-family:var(--mono); font-size:12px; background:var(--concrete);
+    padding:8px 10px; margin:0 0 16px; line-height:1.45;
+  }
+
+  .block-label{
+    font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--iron-soft); border-bottom:1px solid var(--rule); padding-bottom:4px; margin:18px 0 2px;
+  }
+  .block-label:first-of-type{margin-top:0;}
+
+  .row{
+    display:flex; align-items:flex-start; gap:12px;
+    padding:11px 0; border-bottom:1px solid var(--rule);
+    cursor:pointer;
+  }
+  .row:last-child{border-bottom:none;}
+  .box{
+    flex:0 0 20px; width:20px; height:20px; margin-top:2px;
+    border:1.5px solid var(--iron); background:transparent; position:relative;
+  }
+  .row.checked .box{background:var(--iron);}
+  .row.checked .box::after{
+    content:""; position:absolute; left:5px; top:1px; width:6px; height:12px;
+    border:solid var(--chalk); border-width:0 2px 2px 0; transform:rotate(42deg);
+  }
+  .row .name{flex:1; font-size:15px; line-height:1.35;}
+  .row.checked .name{opacity:.45; text-decoration:line-through;}
+  .row .dose{font-family:var(--mono); font-size:13px; white-space:nowrap; letter-spacing:-.02em;}
+  .row .cue{display:block; font-size:12.5px; color:var(--iron-soft); margin-top:2px;}
+
+  .chip{
+    display:inline-block; font-family:var(--mono); font-size:10px; font-weight:600;
+    color:#fff; padding:1px 5px; margin-right:6px; vertical-align:1px; letter-spacing:.02em;
+  }
+  .b10{background:var(--bell10);} .b15{background:var(--bell15);} .b25{background:var(--bell25);}
+  .bbw{background:var(--iron-soft);}
+
+  .finish{
+    width:100%; margin-top:18px; padding:14px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    background:var(--iron); color:var(--chalk); border:1.5px solid var(--iron); cursor:pointer;
+  }
+  .finish.undo{background:transparent; color:var(--iron);}
+
+  /* ---- reference ---- */
+  details{border-top:1.5px solid var(--iron); padding:12px 0;}
+  details summary{
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    cursor:pointer; list-style:none; display:flex; justify-content:space-between;
+  }
+  details summary::-webkit-details-marker{display:none;}
+  details summary::after{content:"+"; font-size:15px; line-height:1;}
+  details[open] summary::after{content:"–";}
+  details .body{padding-top:12px; font-size:14.5px;}
+  details .body p{margin:0 0 10px;}
+  details .body ul{margin:0 0 10px; padding-left:18px;}
+  details .body li{margin-bottom:6px;}
+  details .body strong{font-weight:700;}
+
+  .reset{
+    margin-top:26px; background:none; border:none; padding:0;
+    font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--iron-soft); text-decoration:underline; cursor:pointer;
+  }
+  .note{font-size:12.5px; color:var(--iron-soft); margin-top:26px; line-height:1.45;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+    .cell.is-done svg path{stroke-dashoffset:0;}
+  }
+  @media (max-width:360px){
+    h1{font-size:29px;}
+  }
+</style>
+</head>
+<body>
+
+<p class="eyebrow">Garage studio · Six weeks · Mon–Fri</p>
+<h1>30-Day Strength Block</h1>
+<p class="lede">Strength three days, hips and easy cardio two. Weekdays only. Built to hold onto muscle, open the hips, and keep the lower back out of it.</p>
+
+<div class="meter">
+  <span class="count" id="count">—</span>
+  <span class="label" id="phase">Loading</span>
+</div>
+
+<div class="wall" id="wall"></div>
+
+<div class="legend">
+  <span>A / B / C — Strength</span>
+  <span>Z — Zone 2 + hips</span>
+  <span>Each row = one week</span>
+</div>
+
+<div id="panel"></div>
+
+<details>
+  <summary>Why the hips matter here</summary>
+  <div class="body">
+    <p>Tight hips are often the reason a lower back hurts. When the hips can't hinge or extend through their full range, the lumbar spine quietly borrows the difference — and that borrowed motion, repeated under load, is what makes a back sore.</p>
+    <p>So the hip work isn't a warm-up formality. It's what lets you hinge from the hip on a swing instead of from the low back. <strong>The half-kneeling hip flexor rock is the highest-value movement in the whole program for you.</strong> Sitting shortens the hip flexors, short hip flexors tip the pelvis forward, and a forward-tipped pelvis puts a permanent arch in the lower back. Tuck the tailbone <em>before</em> you rock forward — without the tuck you're just stretching your lower back instead.</p>
+    <p>One worth adding once the basics feel easy: the <strong>90/90 hip switch</strong> — sit with both knees bent at right angles, one leg in front and one to the side, and rotate side to side without using your hands. It trains internal rotation, which is the range most people lose first and almost nobody trains. Hard to draw, easy to look up.</p>
+    <p>Expect eight to twelve weeks for real range-of-motion change. Day-to-day it'll feel better immediately, but that's tissue temperature, not adaptation.</p>
+  </div>
+</details>
+
+<details>
+  <summary>The lower back plan</summary>
+  <div class="body">
+    <p>The low back rarely needs stretching. It needs the hips to move and the trunk to resist movement. That second half is the McGill Big 3 — the standard protocol for back resilience — and you're doing all of it:</p>
+    <ul>
+      <li><strong>Bird dog</strong> — every session, in the hip prep</li>
+      <li><strong>Side plank</strong> — Friday, in workout C</li>
+      <li><strong>Dead bug</strong> — Monday, in workout A (the anti-extension cousin of the curl-up)</li>
+    </ul>
+    <p>The rule across all three: the spine holds still while the limbs move. If your low back is arching off the floor during a dead bug, or your hips are rotating during a bird dog, shorten the range until they don't.</p>
+    <p>If you have current back pain rather than stiffness — pain that radiates down a leg, numbness, or anything that woke you up at night — get it looked at before loading swings. This program assumes a healthy back that's tight, not an injured one.</p>
+  </div>
+</details>
+
+<details>
+  <summary>How the block progresses</summary>
+  <div class="body">
+    <ul>
+      <li><strong>Week 1</strong> — 3 rounds, 60s rest. Learn the hinge. Nothing should feel maximal.</li>
+      <li><strong>Week 2</strong> — 3 rounds, 50s rest.</li>
+      <li><strong>Week 3</strong> — 4 rounds, 50s rest.</li>
+      <li><strong>Week 4</strong> — 4 rounds, 40s rest.</li>
+      <li><strong>Weeks 5–6</strong> — 4 rounds, 40s rest, plus load. On any movement where the last round still feels clean, add 2 reps or size up one bell.</li>
+    </ul>
+    <p>If a session runs past 20 minutes, cut a round rather than rushing reps. Form over volume, always.</p>
+    <p><strong>On timing.</strong> Adding real hip work pushes strength days to about 28 minutes and Zone 2 days to about 30. If that's too long on a given day, cut a round from the circuit — never the hip prep. The prep is what makes the circuit safe.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Notes on the joints</summary>
+  <div class="body">
+    <p>Two cardio days a week, not five. Same-impact daily running with no recovery day is what put the ache in your knees and hips, and it does almost nothing for muscle retention. Running also shortens the hip flexors — so cutting it back is itself part of the hip fix.</p>
+    <p>On Zone 2 days, "conversational" is the whole instruction — you should be able to talk in full sentences. Incline walking, bike, or an easy run if the joints are quiet that day. Swap freely.</p>
+    <p>Saturday and Sunday are genuinely off. If you want to move, walk — but nothing structured. The two rest days are where the adaptation actually happens.</p>
+    <p>If a joint hurts <em>during</em> a movement rather than after, stop that movement. Soreness in the muscle belly is expected; sharp or pinpoint pain in a joint is not.</p>
+  </div>
+</details>
+
+<details>
+  <summary>Protein while on tirzepatide</summary>
+  <div class="body">
+    <p>Appetite suppression is the point of the medication and also the risk. Roughly <strong>130–150g of protein a day</strong> gives the resistance training something to work with. Front-load it — breakfast is usually where it slips.</p>
+    <p>Strength training and easy cardio are also the two levers that move your triglycerides, ALT, and A1c together. This block is doing double duty.</p>
+  </div>
+</details>
+
+<button class="reset" id="reset">Clear all progress</button>
+
+<p class="note">Not medical advice. Run this past Dr. Kelley alongside your tirzepatide plan, especially if joint pain persists past a couple of weeks.</p>
+
+<script>
+const KEY = "strength30:v1";
+
+const store = {
+  get: async k => { const v = localStorage.getItem(k); return v === null ? null : {value:v}; },
+  set: async (k,v) => { localStorage.setItem(k,v); },
+  delete: async k => { localStorage.removeItem(k); }
+};
+
+
+const chip = (c,t)=>`<span class="chip ${c}">${t}</span>`;
+const B10=chip("b10","10"), B15=chip("b15","15"), B25=chip("b25","25"), BW=chip("bbw","BW");
+
+
+const PREP = [
+  {a:"catcow", c2:"bbw", n:"Cat-cow", d:"8", c:"Move the whole spine, segment by segment. Slow."},
+  {a:"glutebridge", c2:"bbw", n:"Glute bridge", d:"12", c:"Squeeze the glutes to lift. Don't arch the low back to get higher."},
+  {a:"birddog", c2:"bbw", n:"Bird dog", d:"6 / side", c:"Opposite arm and leg. Hips stay square — no rotation."},
+  {a:"hipflexor", c2:"bbw", n:"Half-kneeling hip flexor rock", d:"8 / side", c:"Tuck the tailbone under first, then rock forward. The tuck is the stretch."},
+  {a:"deepsquat", c2:"bbw", n:"Deep squat hold", d:"30 sec", c:"Hold a doorframe if your heels lift. Pry the knees open with your elbows."},
+];
+
+const COOL = [
+  {a:"couch", c2:"bbw", n:"Couch stretch", d:"30 sec / side", c:"Back foot on a bench or wall. Squeeze the back glute."},
+  {a:"fig4", c2:"bbw", n:"Supine figure-4", d:"30 sec / side", c:"Ankle over the opposite knee, pull the thigh toward you."},
+  {a:"hamstring", c2:"bbw", n:"Standing hamstring", d:"30 sec / side", c:"Hinge from the hip with a flat back. Don't round to reach further."},
+];
+
+const HIPFLOW = [
+  {a:"catcow", c2:"bbw", n:"Cat-cow", d:"10", c:"Wakes up the whole spine before the hips."},
+  {a:"frog", c2:"bbw", n:"Frog rock", d:"10", c:"Knees wide, rock the hips back. This is the adductors — expect it to be loud."},
+  {a:"hipflexor", c2:"bbw", n:"Half-kneeling hip flexor rock", d:"10 / side", c:"Tailbone tucked. This one matters most for your lower back."},
+  {a:"fig4", c2:"bbw", n:"Supine figure-4", d:"45 sec / side", c:"External rotation and glute. Breathe out into it."},
+  {a:"glutebridge", c2:"bbw", n:"Glute bridge", d:"15", c:"Two-second squeeze at the top."},
+  {a:"birddog", c2:"bbw", n:"Bird dog", d:"8 / side", c:"Slow. Balance a glass of water on your low back."},
+  {a:"deepsquat", c2:"bbw", n:"Deep squat hold", d:"3 x 30 sec", c:"Sink in, shift side to side, stand, repeat."},
+];
+
+const WORKOUTS = {
+  A: { name:"Hinge & Push", kind:"strength", ex:[
+    {a:"goblet", c2:"b25", n:`${B25}Goblet squat`, d:"10", c:"Elbows inside knees, chest tall."},
+    {a:"swing", c2:"b25", n:`${B25}Two-hand swing`, d:"15", c:"Snap the hips. It's a hinge, not a squat."},
+    {a:"pushup", c2:"bbw", n:`${BW}Push-up`, d:"10", c:"Hands under shoulders. Elevate to a bench if needed."},
+    {a:"row", c2:"b25", n:`${B25}Single-arm row`, d:"8 / side", c:"Ribs down, pull to the hip."},
+    {a:"deadbug", c2:"bbw", n:`${BW}Dead bug`, d:"30 sec", c:"Low back stays flat on the floor."},
+  ]},
+  B: { name:"Deadlift & Press", kind:"strength", ex:[
+    {a:"deadlift", c2:"b25", n:`${B25}Kettlebell deadlift`, d:"12", c:"Push the floor away. Bell tracks your shins."},
+    {a:"hkpress", c2:"b15", n:`${B15}Half-kneeling press`, d:"8 / side", c:"Squeeze the down-leg glute to stop the arch."},
+    {a:"lunge", c2:"b15", n:`${B15}Reverse lunge`, d:"8 / side", c:"Step back, not forward — easier on the knee."},
+    {a:"carry", c2:"b25", n:`${B25}Suitcase carry`, d:"30 sec / side", c:"Don't lean. Fight the tilt."},
+    {a:"plank", c2:"bbw", n:`${BW}Plank`, d:"30 sec", c:"Glutes on, hips level."},
+  ]},
+  C: { name:"Full Body", kind:"strength", ex:[
+    {a:"swing", c2:"b25", n:`${B25}Kettlebell swing`, d:"15", c:"Float, don't lift. Arms are rope."},
+    {a:"splitsq", c2:"b15", n:`${B15}Goblet split squat`, d:"8 / side", c:"Back knee down toward the floor, not forward."},
+    {a:"renegade", c2:"b10", n:`${B10}Renegade row`, d:"6 / side", c:"Feet wide. Hips absolutely still."},
+    {a:"pushpress", c2:"b15", n:`${B15}Push press`, d:"8 / side", c:"Small dip of the legs, drive overhead."},
+    {a:"sideplank", c2:"bbw", n:`${BW}Side plank`, d:"20 sec / side", c:"Stack the shoulders and hips."},
+  ]},
+  Z: { name:"Zone 2 + Hips", kind:"cardio", ex:[
+    {n:"Easy cardio, 20 min", d:"", c:"Incline walk, bike, or easy run. Full sentences the whole time."},
+  ]},
+};
+
+
+/* ---------- movement diagrams ---------- */
+const BELLCOL = {b10:"#3F6E96", b15:"#B08B1E", b25:"#2C7049", bbw:null};
+
+function draw(p, col){
+  const ln=(a,b,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w||3.4}"/>`;
+  let o = `<line class="floor" x1="4" y1="92" x2="96" y2="92"/><g class="body">`;
+  if(p.head) o += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" stroke-width="2.6"/>`;
+  if(p.head&&p.sh) o += ln(p.head,p.sh,2.6);
+  if(p.sh&&p.hip){
+    o += p.arch
+      ? `<path d="M${p.sh[0]} ${p.sh[1]} Q${p.arch[0]} ${p.arch[1]} ${p.hip[0]} ${p.hip[1]}" stroke-width="3.4"/>`
+      : ln(p.sh,p.hip);
+  }
+  if(p.kn)  o += ln(p.hip,p.kn);
+  if(p.an)  o += ln(p.kn,p.an);
+  if(p.kn2) o += ln(p.hip,p.kn2);
+  if(p.an2) o += ln(p.kn2,p.an2);
+  if(p.el)  o += ln(p.sh,p.el,2.6);
+  if(p.hd)  o += ln(p.el,p.hd,2.6);
+  if(p.el2) o += ln(p.sh,p.el2,2.6);
+  if(p.hd2) o += ln(p.el2,p.hd2,2.6);
+  o += `</g>`;
+  const bell = (b)=> b ? `<g><circle cx="${b[0]}" cy="${b[1]+2}" r="4.6" fill="${col||'#565A5E'}" stroke="none"/>`
+      + `<path d="M${b[0]-3} ${b[1]-1} q3 -4 6 0" fill="none" stroke="${col||'#565A5E'}" stroke-width="1.8"/></g>` : "";
+  o += bell(p.bell) + bell(p.bell2);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${o}</svg>`;
+}
+
+const POSE = {
+  catcow:[
+    {head:[21,54],sh:[32,58],hip:[64,60],arch:[48,70],el:[32,74],hd:[32,90],kn:[64,76],an:[64,90]},
+    {head:[24,70],sh:[32,60],hip:[64,62],arch:[48,48],el:[32,75],hd:[32,90],kn:[64,77],an:[64,90]}],
+  birddog:[
+    {head:[22,58],sh:[32,60],hip:[64,62],el:[32,75],hd:[32,90],kn:[64,76],an:[64,90]},
+    {head:[22,56],sh:[32,60],hip:[64,62],el:[22,53],hd:[10,49],el2:[36,76],hd2:[36,90],kn:[78,57],an:[92,53],kn2:[62,77],an2:[62,90]}],
+  hipflexor:[
+    {head:[52,17],sh:[52,28],hip:[52,54],kn:[40,72],an:[40,90],kn2:[60,77],an2:[77,89],el:[46,40],hd:[48,50]},
+    {head:[46,17],sh:[46,28],hip:[46,55],kn:[35,72],an:[38,90],kn2:[56,79],an2:[75,90],el:[40,41],hd:[42,51]}],
+  frog:[
+    {head:[23,60],sh:[34,62],hip:[64,64],el:[34,76],hd:[34,90],kn:[64,78],an:[62,90]},
+    {head:[29,64],sh:[40,66],hip:[75,70],el:[36,78],hd:[34,90],kn:[73,80],an:[69,90]}],
+  glutebridge:[
+    {head:[23,80],sh:[32,86],hip:[56,88],kn:[71,74],an:[79,90],el:[33,88],hd:[45,90]},
+    {head:[23,80],sh:[32,86],hip:[56,73],kn:[71,72],an:[79,90],el:[33,88],hd:[45,90]}],
+  deepsquat:[
+    {head:[45,26],sh:[47,37],hip:[57,67],kn:[39,74],an:[48,90],el:[42,49],hd:[47,59]}],
+  fig4:[
+    {head:[24,78],sh:[33,84],hip:[57,86],el:[33,86],hd:[45,89],kn:[55,63],an:[63,73],kn2:[41,69],an2:[52,65]}],
+  couch:[
+    {head:[52,18],sh:[52,29],hip:[52,55],kn:[41,72],an:[41,90],kn2:[62,78],an2:[71,63],el:[46,41],hd:[48,51]}],
+  hamstring:[
+    {head:[41,16],sh:[43,27],hip:[52,52],kn:[54,71],an:[56,90],kn2:[38,66],an2:[24,79],el:[40,40],hd:[36,54]}],
+
+  goblet:[
+    {head:[50,13],sh:[50,24],hip:[50,52],kn:[50,72],an:[50,90],el:[42,36],hd:[47,44],bell:[47,42]},
+    {head:[45,23],sh:[47,34],hip:[58,62],kn:[42,72],an:[50,90],el:[40,45],hd:[45,52],bell:[45,50]}],
+  swing:[
+    {head:[41,27],sh:[44,36],hip:[63,56],kn:[54,72],an:[58,90],el:[47,48],hd:[50,60],bell:[51,63]},
+    {head:[50,13],sh:[50,24],hip:[50,52],kn:[50,72],an:[50,90],el:[62,29],hd:[74,33],bell:[77,34]}],
+  pushup:[
+    {head:[26,56],sh:[36,60],hip:[58,68],kn:[74,77],an:[87,89],el:[35,75],hd:[34,90]},
+    {head:[26,70],sh:[36,74],hip:[58,76],kn:[74,82],an:[87,90],el:[48,86],hd:[34,90]}],
+  row:[
+    {head:[29,34],sh:[38,41],hip:[63,53],kn:[60,71],an:[64,90],el:[38,56],hd:[38,69],bell:[38,72],el2:[48,50],hd2:[56,56]},
+    {head:[29,34],sh:[38,41],hip:[63,53],kn:[60,71],an:[64,90],el:[44,53],hd:[47,45],bell:[47,44],el2:[48,50],hd2:[56,56]}],
+  deadbug:[
+    {head:[27,78],sh:[36,84],hip:[58,84],el:[36,70],hd:[36,58],kn:[58,66],an:[72,66]},
+    {head:[27,78],sh:[36,84],hip:[58,84],el:[29,73],hd:[20,65],kn:[70,74],an:[86,82]}],
+  deadlift:[
+    {head:[35,33],sh:[42,41],hip:[64,54],kn:[58,70],an:[62,90],el:[45,58],hd:[49,74],bell:[50,78]},
+    {head:[50,13],sh:[50,24],hip:[50,52],kn:[50,72],an:[50,90],el:[52,38],hd:[54,53],bell:[55,57]}],
+  hkpress:[
+    {head:[52,16],sh:[52,27],hip:[52,54],kn:[42,72],an:[42,90],kn2:[60,76],an2:[75,89],el:[45,39],hd:[48,31],bell:[45,29]},
+    {head:[52,16],sh:[52,27],hip:[52,54],kn:[42,72],an:[42,90],kn2:[60,76],an2:[75,89],el:[52,17],hd:[52,7],bell:[52,4]}],
+  lunge:[
+    {head:[48,13],sh:[48,24],hip:[48,52],kn:[48,72],an:[48,90],el:[41,36],hd:[46,44],bell:[45,42]},
+    {head:[46,17],sh:[47,28],hip:[47,55],kn:[44,73],an:[45,90],kn2:[63,75],an2:[74,90],el:[40,40],hd:[45,48],bell:[44,46]}],
+  carry:[
+    {head:[50,13],sh:[50,24],hip:[50,52],kn:[50,72],an:[50,90],el:[54,38],hd:[56,54],bell:[57,58]},
+    {head:[50,13],sh:[50,24],hip:[50,52],kn:[43,70],an:[38,90],kn2:[57,72],an2:[63,90],el:[54,38],hd:[56,54],bell:[57,58]}],
+  plank:[
+    {head:[25,60],sh:[35,64],hip:[58,72],kn:[74,80],an:[87,90],el:[29,87],hd:[45,89]}],
+  splitsq:[
+    {head:[50,14],sh:[50,25],hip:[50,52],kn:[42,71],an:[42,90],kn2:[62,71],an2:[71,90],el:[43,37],hd:[48,45],bell:[47,43]},
+    {head:[48,24],sh:[49,35],hip:[50,62],kn:[40,75],an:[42,90],kn2:[64,84],an2:[75,90],el:[42,46],hd:[47,54],bell:[46,52]}],
+  renegade:[
+    {head:[26,56],sh:[36,60],hip:[58,68],kn:[74,77],an:[87,89],el:[35,75],hd:[34,89],bell:[34,88]},
+    {head:[26,56],sh:[36,60],hip:[58,68],kn:[74,77],an:[87,89],el:[44,73],hd:[42,64],bell:[42,64]}],
+  pushpress:[
+    {head:[50,16],sh:[50,27],hip:[50,55],kn:[47,72],an:[50,90],el:[43,39],hd:[47,31],bell:[44,29]},
+    {head:[50,14],sh:[50,25],hip:[50,52],kn:[50,72],an:[50,90],el:[50,16],hd:[50,6],bell:[50,3]}],
+  sideplank:[
+    {head:[24,58],sh:[34,62],hip:[58,74],kn:[72,82],an:[86,90],el:[28,87],hd:[43,89],el2:[36,50],hd2:[38,38]}],
+};
+
+const CAPS = {
+  plank:["Hold"], sideplank:["Hold"], deepsquat:["Hold"], fig4:["Hold"],
+  couch:["Hold"], hamstring:["Hold"],
+  carry:["Stand tall","Walk"], deadbug:["Set","Extend"],
+  catcow:["Arch","Round"], birddog:["Set","Extend"],
+  hipflexor:["Set","Rock"], frog:["Set","Rock back"],
+  glutebridge:["Down","Up"],
+  _default:["Start","Finish"]
+};
+
+function diagram(key, colClass){
+  const poses = POSE[key]; if(!poses) return "";
+  const col = BELLCOL[colClass] || null;
+  const caps = CAPS[key] || CAPS._default;
+  const frames = poses.map((p,i)=>`<div class="frame">${draw(p,col)}<div class="cap">${caps[i]||""}</div></div>`);
+  const arr = poses.length>1 ? `<div class="arrow">&rsaquo;</div>` : "";
+  return `<div class="fig">${frames[0]}${arr}${frames[1]||""}</div>`;
+}
+
+const PATTERN = ["A","Z","B","Z","C"];
+const DOW = ["Mon","Tue","Wed","Thu","Fri"];
+const days = Array.from({length:30},(_,i)=>{
+  const day = i+1, week = Math.ceil(day/5);
+  return {day, week, dow: DOW[i % 5], code: PATTERN[i % 5]};
+});
+const ROUNDS = {1:"3 rounds · 60 sec rest",2:"3 rounds · 50 sec rest",3:"4 rounds · 50 sec rest",4:"4 rounds · 40 sec rest",5:"4 rounds · 40 sec rest · add load",6:"4 rounds · 40 sec rest · add load"};
+
+let state = {};
+let openDay = null;
+const $ = id => document.getElementById(id);
+
+async function load(){
+  try{
+    const r = await store.get(KEY);
+    state = r ? JSON.parse(r.value) : {};
+  }catch(e){ state = {}; }
+  const firstOpen = days.find(d => !(state[d.day] && state[d.day].done));
+  openDay = firstOpen ? firstOpen.day : 30;
+  render();
+}
+async function save(){
+  try{ await store.set(KEY, JSON.stringify(state)); }
+  catch(e){ console.error("Could not save progress", e); }
+}
+function rec(day){
+  if(!state[day]) state[day] = {done:false, ex:{}};
+  return state[day];
+}
+
+
+function block(list, ns){
+  const r = rec(openDay);
+  return list.map((e,i)=>`
+    <div class="row ${r.ex[ns+i]?"checked":""}" data-ex="${ns+i}">
+      <span class="box"></span>
+      <span class="name">${e.n}<span class="cue">${e.c}</span>${e.a ? diagram(e.a, e.c2) : ""}</span>
+      ${e.d ? `<span class="dose">${e.d}</span>` : ""}
+    </div>`).join("");
+}
+
+function render(){
+  const done = days.filter(d => state[d.day] && state[d.day].done).length;
+  $("count").textContent = String(done).padStart(2,"0") + " / 30";
+  $("phase").innerHTML = done === 30 ? "Block complete" : "Sessions<br>logged";
+
+  $("wall").innerHTML = days.map(d=>{
+    const isDone = state[d.day] && state[d.day].done;
+    return `<button class="cell ${isDone?"is-done":""} ${openDay===d.day?"is-open":""}"
+      data-day="${d.day}" data-kind="${d.code}"
+      aria-label="Week ${d.week} ${d.dow}, ${WORKOUTS[d.code].name}${isDone?", complete":""}">
+      <span class="n">${d.day}</span><span class="code">${d.code}</span>
+      <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M11 47 C 22 33, 34 20, 49 12"/></svg>
+    </button>`;
+  }).join("");
+
+  const d = days[openDay-1];
+  const w = WORKOUTS[d.code];
+  const r = rec(d.day);
+  const rows = w.ex.map((e,i)=>`
+    <div class="row ${r.ex[i]?"checked":""}" data-ex="${i}">
+      <span class="box"></span>
+      <span class="name">${e.n}<span class="cue">${e.c}</span>${e.a ? diagram(e.a, e.c2) : ""}</span>
+      ${e.d ? `<span class="dose">${e.d}</span>` : ""}
+    </div>`).join("");
+
+  $("panel").innerHTML = `<div class="panel">
+    <h2>${w.name}</h2>
+    <p class="sub">${d.dow} · Week ${d.week} · Day ${d.day} of 30</p>
+    ${w.kind==="strength" ? `<p class="prescript">${ROUNDS[d.week]}<br>Move through all five, then rest. Repeat.</p>` : ""}
+    ${w.kind==="strength" ? `<p class="block-label">Hip prep · 5 min</p>${block(PREP,"p")}` : ""}
+    <p class="block-label">${w.kind==="strength" ? "Circuit · 20 min" : "Cardio · 20 min"}</p>
+    ${rows}
+    ${w.kind==="strength" ? `<p class="block-label">Cooldown · 3 min</p>${block(COOL,"c")}` : ""}
+    ${w.kind==="cardio" ? `<p class="block-label">Hip flow · 10 min</p>${block(HIPFLOW,"h")}` : ""}
+    <button class="finish ${r.done?"undo":""}" id="finish">${r.done ? "Mark day unfinished" : "Log day "+d.day}</button>
+  </div>`;
+
+  $("wall").querySelectorAll(".cell").forEach(el=>{
+    el.onclick = ()=>{ openDay = +el.dataset.day; render(); };
+  });
+  $("panel").querySelectorAll(".row").forEach(el=>{
+    el.onclick = ()=>{
+      const k = el.dataset.ex, cur = rec(openDay);
+      cur.ex[k] = !cur.ex[k];
+      save(); render();
+    };
+  });
+  $("finish").onclick = ()=>{
+    const cur = rec(openDay);
+    cur.done = !cur.done;
+    if(cur.done){
+      const next = days.find(x => x.day > openDay && !(state[x.day] && state[x.day].done));
+      save(); render();
+      if(next){ setTimeout(()=>{ openDay = next.day; render(); }, 450); }
+      return;
+    }
+    save(); render();
+  };
+}
+
+$("reset").onclick = async ()=>{
+  if(!confirm("Clear all 30 days? This can't be undone.")) return;
+  state = {}; openDay = 1;
+  try{ await store.delete(KEY); }catch(e){}
+  render();
+};
+
+load();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(e => console.warn("Offline mode unavailable", e));
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "30-Day Strength Block",
+  "short_name": "30 Days",
+  "description": "A weekday kettlebell block. Twenty minutes of work, five of mobility.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#C9C6BE",
+  "theme_color": "#16181A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
