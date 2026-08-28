@@ -1,6 +1,6 @@
 // Caches the app so it runs with no signal in the garage.
 // Bump CACHE when you change index.html, otherwise phones keep the old copy.
-const CACHE = "strength30-v2";
+const CACHE = "strength30-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

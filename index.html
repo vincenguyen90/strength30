@@ -186,6 +186,14 @@
     background:var(--iron); color:var(--chalk); border:1.5px solid var(--iron); cursor:pointer;
   }
   .finish.undo{background:transparent; color:var(--iron);}
+  .clear-day{
+    display:block; width:100%; margin-top:12px; background:none; border:none; padding:8px 0 0;
+    font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--iron-soft); text-decoration:underline; cursor:pointer;
+  }
+  .clear-day:disabled{
+    opacity:.4; cursor:default; text-decoration:none;
+  }
 
   /* ---- reference ---- */
   details{border-top:1.5px solid var(--iron); padding:12px 0;}
@@ -509,6 +517,14 @@ function rec(day){
   if(!state[day]) state[day] = {done:false, ex:{}};
   return state[day];
 }
+function dayHasProgress(day){
+  const r = state[day];
+  if(!r) return false;
+  if(r.done) return true;
+  const ex = r.ex || {};
+  for(const k in ex){ if(ex[k]) return true; }
+  return false;
+}
 
 
 function block(list, ns){
@@ -556,6 +572,7 @@ function render(){
     ${w.kind==="strength" ? `<p class="block-label">Cooldown · 3 min</p>${block(COOL,"c")}` : ""}
     ${w.kind==="cardio" ? `<p class="block-label">Hip flow · 10 min</p>${block(HIPFLOW,"h")}` : ""}
     <button class="finish ${r.done?"undo":""}" id="finish">${r.done ? "Mark day unfinished" : "Log day "+d.day}</button>
+    <button class="clear-day" id="clear-day" ${dayHasProgress(d.day)?"":"disabled"} aria-label="Clear progress for day ${d.day} only">Clear this day</button>
   </div>`;
 
   $("wall").querySelectorAll(".cell").forEach(el=>{
@@ -578,6 +595,13 @@ function render(){
       return;
     }
     save(); render();
+  };
+  $("clear-day").onclick = async ()=>{
+    if(!dayHasProgress(openDay)) return;
+    if(!confirm("Clear day "+openDay+"? This can't be undone.")) return;
+    delete state[openDay];
+    await save();
+    render();
   };
 }
 
